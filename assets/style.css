@@ -617,3 +617,33 @@ body.light_mode .suggestion-list .suggestion:hover {
   background: var(--secondary-color);
   color: #F1F7F2;
 }
+
+/* ---- User profile (header) ---- */
+.user-profile {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.user-profile[hidden] {
+  display: none;
+}
+
+.user-profile .user-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1px solid rgba(157, 191, 168, 0.35);
+}
+
+.user-profile #profile-username {
+  color: var(--subheading-color);
+  font-size: 0.85rem;
+  font-weight: 600;
+  max-width: 140px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

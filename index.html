@@ -18,7 +18,11 @@
     <img class="logo" src="./assets/images/logoo.png" alt="Agrichat avatar">
     <img class="logo_light" src="./assets/images/logo_light.png" alt="Agrichat avatar" style="display: none;">
       <p class="subtitle">Hello, there</p>
-      <button id="logout-button" class="logout-button" type="button" hidden>Logout</button>
+      <div id="user-profile" class="user-profile" hidden>
+      <img class="user-avatar" src="./assets/images/user.png" alt="User avatar">
+      <span id="profile-username"></span>
+    </div>
+    <button id="logout-button" class="logout-button" type="button" hidden>Logout</button>
 
 
   </header>
@@ -35,7 +39,7 @@
       </div>
       <div class="action-buttons">
         <span id="theme-toggle-button" class="icon material-symbols-rounded">light_mode</span>
-        <span id="new-chat-button" class="icon material-symbols-rounded">add_comment</span>
+        <span id="new-chat-button" class="icon material-symbols-rounded" hidden>add_comment</span>
     <span id="delete-chat-button" class="icon material-symbols-rounded">delete</span>
     </div>
     </form>

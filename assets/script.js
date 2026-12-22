@@ -15,6 +15,8 @@ const signupForm = document.querySelector("#signup-form");
 const authError = document.querySelector("#auth-error");
 const logoutButton = document.querySelector("#logout-button");
 const typingArea = document.querySelector(".typing-area");
+const userProfile = document.querySelector("#user-profile");
+const profileUsername = document.querySelector("#profile-username");
 
 // State variables
 let userMessage = null;
@@ -22,16 +24,19 @@ let isResponseGenerating = false;
 let messageHistory = []; // مصفوفة لتخزين الرسائل
 let currentChatId = null;
 
-// API configuration (FastAPI backend)
-const API_BASE = window.location.port === "8000" ? "" : "http://localhost:8000";
+// API configuration (FastAPI backend) — same origin, no port special-casing
+const API_BASE = window.location.origin;
 
-// Small fetch helper: adds Authorization + JSON headers, throws on !ok
-const api = async (path, options = {}) => {
-  const token = localStorage.getItem("access_token");
+// Token helper
+const getToken = () => localStorage.getItem("access_token");
+
+// apiFetch: adds Authorization + JSON headers, throws on !ok
+const apiFetch = async (url, options = {}) => {
+  const token = getToken();
   const headers = { "Content-Type": "application/json", ...(options.headers || {}) };
   if (token) headers["Authorization"] = `Bearer ${token}`;
 
-  const response = await fetch(`${API_BASE}${path}`, { ...options, headers });
+  const response = await fetch(url, { ...options, headers });
   let data = null;
   try { data = await response.json(); } catch { /* no body */ }
   if (!response.ok) {
@@ -40,6 +45,9 @@ const api = async (path, options = {}) => {
   }
   return data;
 };
+
+// api: path-based helper (all existing call sites keep working)
+const api = (path, options = {}) => apiFetch(`${API_BASE}${path}`, options);
 
 // ---- Auth ----
 
@@ -51,6 +59,9 @@ const showAuthModal = () => {
   authModal.hidden = false;
   typingArea.style.display = "none";
   authError.textContent = "";
+  if (userProfile) userProfile.hidden = true;
+  if (newChatButton) newChatButton.hidden = true;
+  if (logoutButton) logoutButton.hidden = true;
 };
 
 const showChatApp = () => {
@@ -58,12 +69,17 @@ const showChatApp = () => {
   typingArea.style.display = "";
   const user = getAuthUser();
   if (user) document.querySelector(".subtitle").textContent = `Hello, ${user.username}`;
+  if (userProfile) {
+    userProfile.hidden = false;
+    if (profileUsername) profileUsername.textContent = (user && user.username) || "";
+  }
+  if (newChatButton) newChatButton.hidden = false;
+  if (logoutButton) logoutButton.hidden = false;
 };
 
 const handleLogout = () => {
   localStorage.removeItem("access_token");
   localStorage.removeItem("auth_user");
-  localStorage.removeItem("saved-chats");
   currentChatId = null;
   messageHistory = [];
   chatContainer.innerHTML = "";
@@ -130,6 +146,21 @@ logoutButton.addEventListener("click", handleLogout);
 
 // ---- Chats ----
 
+// Show an error bubble in the chat container
+const showChatError = (message) => {
+  const html = `<div class="message-content">
+                  <img class="avatar" src="./assets/images/logo.png" alt="Agrichat avatar">
+                  <div class="text-container">
+                    <p class="text"></p>
+                    <span class="timestamp"></span>
+                  </div>
+                </div>`;
+  const div = createMessageElement(html, ["incoming", "error"], new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
+  div.querySelector(".text").innerText = message;
+  chatContainer.appendChild(div);
+  chatContainer.scrollTo(0, chatContainer.scrollHeight);
+};
+
 // Load the user's existing chats from the backend into the chat list
 const loadChats = async () => {
   try {
@@ -169,10 +200,13 @@ const loadChats = async () => {
         messageHistory.push(msg.content);
       }
     });
-    localStorage.setItem("saved-chats", chatContainer.innerHTML);
     chatContainer.scrollTo(0, chatContainer.scrollHeight);
   } catch (error) {
-    if (error.message.includes("401") || /Not authenticated|credentials/i.test(error.message)) handleLogout();
+    if (error.message.includes("401") || /Not authenticated|credentials/i.test(error.message)) {
+      handleLogout();
+    } else {
+      showChatError(error.message);
+    }
   }
 };
 
@@ -187,9 +221,8 @@ const ensureChat = async () => {
   return currentChatId;
 };
 
-// Load theme and chat data from local storage on page load
+// Load theme and chat data on page load
 const loadDataFromLocalstorage = () => {
-  const savedChats = localStorage.getItem("saved-chats");
   const isLightMode = (localStorage.getItem("themeColor") === "light_mode");
 
   // Apply the stored theme
@@ -199,12 +232,13 @@ const loadDataFromLocalstorage = () => {
   // Update logo images based on the theme
   updateLogoImages(isLightMode);
 
-  // Restore saved chats or clear the chat container
-  chatContainer.innerHTML = savedChats || '';
-  document.body.classList.toggle("hide-header", savedChats);
-
-  chatContainer.scrollTo(0, chatContainer.scrollHeight); // Scroll to the bottom
-}
+  // Chats come from the API when authenticated; otherwise show the auth modal
+  if (getToken()) {
+    loadChats();
+  } else {
+    showAuthModal();
+  }
+};
 
 // Update logo images based on the current theme
 const updateLogoImages = (isLightMode) => {
@@ -252,7 +286,6 @@ const showTypingEffect = (text, textElement, incomingMessageDiv) => {
       }
       isResponseGenerating = false;
       incomingMessageDiv.querySelector(".icon").classList.remove("hide");
-      localStorage.setItem("saved-chats", chatContainer.innerHTML); // Save chats to local storage
     }
     chatContainer.scrollTo(0, chatContainer.scrollHeight); // Scroll to the bottom
   }, 75);
@@ -355,20 +388,27 @@ toggleThemeButton.addEventListener("click", () => {
   updateLogoImages(isLightMode);
 });
 
-// Delete all chats from local storage when button is clicked
 // Show the delete confirmation modal when button is clicked
 deleteChatButton.addEventListener("click", () => {
   deleteModal.hidden = false;
 });
 
-// New chat: clear chats, history and local storage, then reload data
-newChatButton.addEventListener("click", () => {
-  chatContainer.innerHTML = "";
-  messageHistory = []; // Reset message history
-  currentChatId = null; // Start a fresh backend chat on next message
-  localStorage.removeItem("saved-chats");
-  loadDataFromLocalstorage();
-  deleteModal.hidden = true;
+// New chat: create a fresh chat on the backend and show the empty chat
+newChatButton.addEventListener("click", async () => {
+  if (!getToken()) { showAuthModal(); return; }
+  try {
+    const chat = await api("/api/chats", {
+      method: "POST",
+      body: JSON.stringify({ title: "New Chat" }),
+    });
+    currentChatId = chat.id;
+    chatContainer.innerHTML = "";
+    messageHistory = [];
+    document.body.classList.remove("hide-header");
+  } catch (error) {
+    isResponseGenerating = false;
+    showChatError(error.message);
+  }
 });
 
 // Cancel: hide the modal without deleting
@@ -376,17 +416,23 @@ cancelDeleteButton.addEventListener("click", () => {
   deleteModal.hidden = true;
 });
 
-// Confirm: delete all chats and hide the modal
+// Confirm: delete the current chat on the backend and update the UI
 confirmDeleteButton.addEventListener("click", async () => {
-  // Delete the current chat on the backend if one exists
   if (currentChatId) {
-    try { await api(`/api/chats/${currentChatId}`, { method: "DELETE" }); } catch { /* ignore */ }
+    try {
+      await api(`/api/chats/${currentChatId}`, { method: "DELETE" });
+    } catch (error) {
+      isResponseGenerating = false;
+      showChatError(error.message);
+      deleteModal.hidden = true;
+      return;
+    }
   }
   currentChatId = null;
-  localStorage.removeItem("saved-chats");
-  messageHistory = []; // Reset message history
+  messageHistory = [];
+  chatContainer.innerHTML = "";
+  document.body.classList.remove("hide-header");
   deleteModal.hidden = true;
-  loadDataFromLocalstorage();
 });
 
 // Set userMessage and handle outgoing chat when a suggestion is clicked
@@ -403,11 +449,11 @@ typingForm.addEventListener("submit", (e) => {
   handleOutgoingChat();
 });
 
-// Load data from local storage on page load
+// Load data on page load (theme + chats from API, or auth modal)
 loadDataFromLocalstorage();
 
 // On load: if no token, show the auth modal; otherwise show the chat app and load chats
-if (!localStorage.getItem("access_token")) {
+if (!getToken()) {
   showAuthModal();
 } else {
   showChatApp();

@@ -21,3 +21,5 @@
 - backend-specialist: AgriChat chats API done — backend/models.py (Chat, Message), backend/schemas.py (chat/message schemas), backend/routers/chats.py (chats_router /api/chats: GET/POST "", GET/DELETE "/{chat_id}", POST "/{chat_id}/messages" with mock generate_plant_advice), main.py includes it. Impor
 - backend-specialist: Done. Summary of changes
 - feature-implementer: Done. Summary
+- frontend-specialist: AgriChat API wiring finished. script.js: API_BASE=window.location.origin, getToken()+apiFetch(url,opts) with Bearer (api() delegates), loadDataFromLocalstorage loads chats via API or shows auth modal (saved-chats localStorage removed), newChatButton POSTs /api/chats, confirm-del
+- frontend-specialist: Done. All three verification checks pass (node --check exit 0, curl -sf http://localhost:8080/index.html OK, window.location.origin present).
