@@ -199,7 +199,7 @@ body.light_mode .suggestion-list .suggestion:hover {
   display: flex;
   gap: 1.5rem;
   width: 100%;
-  align-items: center;
+  align-items: flex-start;
   background: rgba(255, 255, 255, 0.05);
   border-radius: 1rem;
   padding: 1rem 1.25rem;
@@ -216,6 +216,25 @@ body.light_mode .suggestion-list .suggestion:hover {
   white-space: pre-wrap;
   line-height: 1.6;
   font-size: 1rem;
+}
+
+.chat-list .message .text-container {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
+.chat-list .message .timestamp {
+  font-size: 0.75rem;
+  color: var(--placeholder-color);
+  align-self: flex-end;
+  margin-top: 0.25rem;
+  white-space: nowrap;
+}
+
+.chat-list .message.loading .timestamp {
+  display: none;
 }
 
 .chat-list .message.error .text {
@@ -280,39 +299,7 @@ body.light_mode .suggestion-list .suggestion:hover {
   background: var(--secondary-hover-color);
 }
 
-.chat-list .message .loading-indicator {
-  display: none;
-  gap: 0.8rem;
-  width: 100%;
-  flex-direction: column;
-}
 
-.chat-list .message.loading .loading-indicator {
-  display: flex;
-}
-
-.chat-list .message .loading-indicator .loading-bar {
-  height: 11px;
-  width: 100%;
-  border-radius: 0.135rem;
-  background-position: -800px 0;
-  background: linear-gradient(to right, #4285f4, var(--primary-color), #4285f4);
-  animation: loading 3s linear infinite;
-}
-
-.chat-list .message .loading-indicator .loading-bar:last-child {
-  width: 70%;
-}
-
-@keyframes loading {
-  0% {
-    background-position: -800px 0;
-  }
-
-  100% {
-    background-position: 800px 0;
-  }
-}
 
 .typing-area {
   position: fixed;
@@ -429,3 +416,42 @@ body.light_mode .suggestion-list .suggestion:hover {
     margin-top: 0.5rem;
   }
 }
+/* Typing indicator (three-dot) */
+.chat-list .message .typing-indicator {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  margin-top: auto;
+}
+
+.chat-list .message .typing-indicator span {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent-color, #2E7D4F);
+  animation: typing 1s infinite ease-in-out;
+}
+
+.chat-list .message .typing-indicator span:nth-child(2) { animation-delay: 0.2s; }
+.chat-list .message .typing-indicator span:nth-child(3) { animation-delay: 0.4s; }
+
+@keyframes typing {
+  0%, 60%, 100% { transform: translateY(0); }
+  30% { transform: translateY(-4px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chat-list .message .typing-indicator span { animation: none; }
+}
+
+/* Delete confirmation modal */
+.modal { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,0.55); backdrop-filter: blur(4px); z-index: 1000; }
+.modal[hidden] { display: none; }
+.modal-content { background: var(--primary-color); color: var(--text-color); border: 1px solid var(--secondary-color); border-radius: 16px; box-shadow: 0 20px 50px rgba(0,0,0,0.4); padding: 1.5rem 1.75rem; max-width: 360px; width: calc(100% - 2rem); text-align: center; animation: fadeIn 0.25s ease-out both; }
+.modal-message { font-size: 1.05rem; line-height: 1.5; margin-bottom: 1.25rem; }
+.modal-actions { display: flex; gap: 0.75rem; justify-content: center; }
+.modal-button { flex: 1; padding: 0.65rem 1rem; border: none; border-radius: 10px; font-size: 0.95rem; font-weight: 600; cursor: pointer; transition: 0.2s ease; }
+.modal-button.cancel { background: transparent; color: var(--subheading-color); border: 1px solid var(--subheading-color); }
+.modal-button.cancel:hover { background: rgba(157,191,168,0.12); }
+.modal-button.delete { background: var(--secondary-color); color: #fff; }
+.modal-button.delete:hover { background: var(--secondary-hover-color); }

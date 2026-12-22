@@ -34,12 +34,25 @@
       </div>
       <div class="action-buttons">
         <span id="theme-toggle-button" class="icon material-symbols-rounded">light_mode</span>
-        <span id="delete-chat-button" class="icon material-symbols-rounded">delete</span>
+        <span id="new-chat-button" class="icon material-symbols-rounded">add_comment</span>
+    <span id="delete-chat-button" class="icon material-symbols-rounded">delete</span>
     </div>
     </form>
     <p class="disclaimer-text">
         Developed by : Galactic GigaBytes
     </p>
+  </div>
+
+
+
+  <div id="delete-modal" class="modal" hidden>
+    <div class="modal-content">
+      <p class="modal-message">Are you sure you want to delete all chats?</p>
+      <div class="modal-actions">
+        <button id="cancel-delete-button" class="modal-button cancel" type="button">Cancel</button>
+        <button id="confirm-delete-button" class="modal-button delete" type="button">Delete</button>
+      </div>
+    </div>
   </div>
 
   <script src="./assets/script.js"></script>

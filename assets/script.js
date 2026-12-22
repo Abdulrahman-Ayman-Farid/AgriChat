@@ -3,6 +3,10 @@ const chatContainer = document.querySelector(".chat-list");
 const suggestions = document.querySelectorAll(".suggestion");
 const toggleThemeButton = document.querySelector("#theme-toggle-button");
 const deleteChatButton = document.querySelector("#delete-chat-button");
+const newChatButton = document.querySelector("#new-chat-button");
+const deleteModal = document.querySelector("#delete-modal");
+const cancelDeleteButton = document.querySelector("#cancel-delete-button");
+const confirmDeleteButton = document.querySelector("#confirm-delete-button");
 
 // State variables
 let userMessage = null;
@@ -47,10 +51,15 @@ const updateLogoImages = (isLightMode) => {
 }
 
 // Create a new message element and return it
-const createMessageElement = (content, ...classes) => {
+const createMessageElement = (content, classes, timestamp = null) => {
   const div = document.createElement("div");
-  div.classList.add("message", ...classes);
+  const classList = Array.isArray(classes) ? classes : [classes];
+  div.classList.add("message", ...classList);
   div.innerHTML = content;
+  if (timestamp) {
+    const timestampElement = div.querySelector(".timestamp");
+    if (timestampElement) timestampElement.textContent = timestamp;
+  }
   return div;
 }
 
@@ -67,6 +76,10 @@ const showTypingEffect = (text, textElement, incomingMessageDiv) => {
     // If all words are displayed
     if (currentWordIndex === words.length) {
       clearInterval(typingInterval);
+      const timestampElement = incomingMessageDiv.querySelector(".timestamp");
+      if (timestampElement && !timestampElement.textContent) {
+        timestampElement.textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      }
       isResponseGenerating = false;
       incomingMessageDiv.querySelector(".icon").classList.remove("hide");
       localStorage.setItem("saved-chats", chatContainer.innerHTML); // Save chats to local storage
@@ -114,6 +127,10 @@ const generateAPIResponse = async (incomingMessageDiv) => {
   } catch (error) { // Handle error
     isResponseGenerating = false;
     textElement.innerText = error.message;
+    const timestampElement = incomingMessageDiv.querySelector(".timestamp");
+    if (timestampElement && !timestampElement.textContent) {
+      timestampElement.textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    }
     textElement.parentElement.closest(".message").classList.add("error");
   } finally {
     incomingMessageDiv.classList.remove("loading");
@@ -125,16 +142,15 @@ const generateAPIResponse = async (incomingMessageDiv) => {
 const showLoadingAnimation = () => {
   const html = `<div class="message-content">
                   <img class="avatar" src="./assets/images/logo.png" alt="Agrichat avatar">
-                  <p class="text"></p>
-                  <div class="loading-indicator">
-                    <div class="loading-bar"></div>
-                    <div class="loading-bar"></div>
-                    <div class="loading-bar"></div>
+                  <div class="text-container">
+                    <p class="text"></p>
+                    <span class="timestamp"></span>
+                    <div class="typing-indicator"><span></span><span></span><span></span></div>
                   </div>
                 </div>
                 <span onClick="copyMessage(this)" class="icon material-symbols-rounded">content_copy</span>`;
 
-  const incomingMessageDiv = createMessageElement(html, "incoming", "loading");
+  const incomingMessageDiv = createMessageElement(html, ["incoming", "loading"]);
   chatContainer.appendChild(incomingMessageDiv);
 
   chatContainer.scrollTo(0, chatContainer.scrollHeight); // Scroll to the bottom
@@ -157,12 +173,17 @@ const handleOutgoingChat = () => {
 
   isResponseGenerating = true;
 
+  const currentTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
   const html = `<div class="message-content">
                   <img class="avatar" src="./assets/images/user.png" alt="User avatar">
-                  <p class="text"></p>
+                  <div class="text-container">
+                    <p class="text"></p>
+                    <span class="timestamp"></span>
+                  </div>
                 </div>`;
 
-  const outgoingMessageDiv = createMessageElement(html, "outgoing");
+  const outgoingMessageDiv = createMessageElement(html, "outgoing", currentTime);
   outgoingMessageDiv.querySelector(".text").innerText = userMessage;
   chatContainer.appendChild(outgoingMessageDiv);
   
@@ -183,12 +204,31 @@ toggleThemeButton.addEventListener("click", () => {
 });
 
 // Delete all chats from local storage when button is clicked
+// Show the delete confirmation modal when button is clicked
 deleteChatButton.addEventListener("click", () => {
-  if (confirm("Are you sure you want to delete all the chats?")) {
-    localStorage.removeItem("saved-chats");
-    messageHistory = []; // Reset message history
-    loadDataFromLocalstorage();
-  }
+  deleteModal.hidden = false;
+});
+
+// New chat: clear chats, history and local storage, then reload data
+newChatButton.addEventListener("click", () => {
+  chatContainer.innerHTML = "";
+  messageHistory = []; // Reset message history
+  localStorage.removeItem("saved-chats");
+  loadDataFromLocalstorage();
+  deleteModal.hidden = true;
+});
+
+// Cancel: hide the modal without deleting
+cancelDeleteButton.addEventListener("click", () => {
+  deleteModal.hidden = true;
+});
+
+// Confirm: delete all chats and hide the modal
+confirmDeleteButton.addEventListener("click", () => {
+  localStorage.removeItem("saved-chats");
+  messageHistory = []; // Reset message history
+  deleteModal.hidden = true;
+  loadDataFromLocalstorage();
 });
 
 // Set userMessage and handle outgoing chat when a suggestion is clicked
