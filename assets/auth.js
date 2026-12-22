@@ -102,11 +102,13 @@ function checkAuth() {
   const token = localStorage.getItem("token");
   const logoutButton = document.getElementById("logout-button");
 
-  if (!token) {
-    // Only force redirect when on the app page itself
-    if (document.querySelector(".chat-list") && !document.getElementById("login-form")) {
-      window.location.href = "./login.html";
-      return;
+  // Guests stay on index.html and see the hero instead of being redirected
+  const heroSection = document.getElementById("hero-section");
+  if (heroSection) {
+    if (token) {
+      heroSection.classList.add("hidden");
+    } else {
+      heroSection.classList.remove("hidden");
     }
   }
 

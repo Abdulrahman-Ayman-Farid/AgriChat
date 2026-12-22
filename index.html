@@ -27,6 +27,35 @@
 
   </header>
 
+  <!-- Hero Section (guests only) -->
+  <section id="hero-section">
+    <h1 class="hero-title">Grow Smarter with AgriChat</h1>
+    <p class="hero-subtitle">Your AI-powered agricultural assistant for drought, flood, and soil insights.</p>
+    <div class="hero-actions">
+      <a href="./register.html" class="hero-cta">Get Started</a>
+      <a href="#features-section" class="hero-secondary">Learn More</a>
+    </div>
+  </section>
+
+  <!-- Features Section -->
+  <section id="features-section">
+    <div class="feature-card">
+      <span class="feature-icon material-symbols-rounded">water_drop</span>
+      <h3 class="feature-title">Drought Prediction</h3>
+      <p class="feature-description">Forecast dry spells before they hit your fields.</p>
+    </div>
+    <div class="feature-card">
+      <span class="feature-icon material-symbols-rounded">flood</span>
+      <h3 class="feature-title">Flood Analysis</h3>
+      <p class="feature-description">Assess flood risk and drainage for your land.</p>
+    </div>
+    <div class="feature-card">
+      <span class="feature-icon material-symbols-rounded">grass</span>
+      <h3 class="feature-title">Soil Moisture</h3>
+      <p class="feature-description">Track soil moisture levels for healthier crops.</p>
+    </div>
+  </section>
+
   <!-- Chat List / Container -->
   <div class="chat-list"></div>
 
@@ -35,12 +64,12 @@
     <form action="#" class="typing-form">
       <div class="input-wrapper">
         <input type="text" placeholder="Let's grow some plants ! ..." class="typing-input" required />
-        <button id="send-message-button" class="icon material-symbols-rounded">send</button>
+        <button id="send-message-button" class="icon material-symbols-rounded" aria-label="Send message">send</button>
       </div>
       <div class="action-buttons">
-        <span id="theme-toggle-button" class="icon material-symbols-rounded">light_mode</span>
-        <span id="new-chat-button" class="icon material-symbols-rounded" hidden>add_comment</span>
-    <span id="delete-chat-button" class="icon material-symbols-rounded">delete</span>
+        <span id="theme-toggle-button" class="icon material-symbols-rounded" role="button" tabindex="0" aria-label="Toggle theme">light_mode</span>
+        <span id="new-chat-button" class="icon material-symbols-rounded" role="button" tabindex="0" aria-label="Start new chat" hidden>add_comment</span>
+    <span id="delete-chat-button" class="icon material-symbols-rounded" role="button" tabindex="0" aria-label="Delete chat">delete</span>
     </div>
     </form>
     <p class="disclaimer-text">
@@ -84,6 +113,10 @@
       </div>
     </div>
   </div>
+
+  <footer class="site-footer">
+    <p>&copy; 2025 AgriChat &mdash; Developed by Galactic GigaBytes &middot; <a href="./login.html">Sign In</a> &middot; <a href="./register.html">Sign Up</a></p>
+  </footer>
 
   <script src="./assets/script.js"></script>
 </body>

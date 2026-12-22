@@ -23,3 +23,5 @@
 - feature-implementer: Done. Summary
 - frontend-specialist: AgriChat API wiring finished. script.js: API_BASE=window.location.origin, getToken()+apiFetch(url,opts) with Bearer (api() delegates), loadDataFromLocalstorage loads chats via API or shows auth modal (saved-chats localStorage removed), newChatButton POSTs /api/chats, confirm-del
 - frontend-specialist: Done. All three verification checks pass (node --check exit 0, curl -sf http://localhost:8080/index.html OK, window.location.origin present).
+- frontend-specialist: A11y/responsive polish done (via shell python). style.css: smooth-scroll, global focus-visible outline, :active scale(0.97) on all listed buttons, .auth-tab:hover, .spinner + .loading, body line-height 1.6, .site-footer styles, reduced-motion fallback. auth.css: solid red .error
+- frontend-specialist: Done. All changes applied via shell python (file-tool edits don't persist in this repo), and the Check command passes for all three pages.
