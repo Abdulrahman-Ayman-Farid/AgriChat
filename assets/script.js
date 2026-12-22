@@ -7,15 +7,185 @@ const newChatButton = document.querySelector("#new-chat-button");
 const deleteModal = document.querySelector("#delete-modal");
 const cancelDeleteButton = document.querySelector("#cancel-delete-button");
 const confirmDeleteButton = document.querySelector("#confirm-delete-button");
+const authModal = document.querySelector("#auth-modal");
+const authTabs = document.querySelectorAll(".auth-tab");
+const authForms = document.querySelectorAll(".auth-form");
+const loginForm = document.querySelector("#login-form");
+const signupForm = document.querySelector("#signup-form");
+const authError = document.querySelector("#auth-error");
+const logoutButton = document.querySelector("#logout-button");
+const typingArea = document.querySelector(".typing-area");
 
 // State variables
 let userMessage = null;
 let isResponseGenerating = false;
 let messageHistory = []; // مصفوفة لتخزين الرسائل
+let currentChatId = null;
 
-// API configuration
-const API_KEY = "AIzaSyBQVJNOfm8f3sp_tEEjrbSIW-FC4aibJKM"; // Your API key here
-const API_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${API_KEY}`;
+// API configuration (FastAPI backend)
+const API_BASE = window.location.port === "8000" ? "" : "http://localhost:8000";
+
+// Small fetch helper: adds Authorization + JSON headers, throws on !ok
+const api = async (path, options = {}) => {
+  const token = localStorage.getItem("access_token");
+  const headers = { "Content-Type": "application/json", ...(options.headers || {}) };
+  if (token) headers["Authorization"] = `Bearer ${token}`;
+
+  const response = await fetch(`${API_BASE}${path}`, { ...options, headers });
+  let data = null;
+  try { data = await response.json(); } catch { /* no body */ }
+  if (!response.ok) {
+    const detail = data && (data.detail || data.error || data.message);
+    throw new Error(typeof detail === "string" ? detail : `Request failed (${response.status})`);
+  }
+  return data;
+};
+
+// ---- Auth ----
+
+const getAuthUser = () => {
+  try { return JSON.parse(localStorage.getItem("auth_user")); } catch { return null; }
+};
+
+const showAuthModal = () => {
+  authModal.hidden = false;
+  typingArea.style.display = "none";
+  authError.textContent = "";
+};
+
+const showChatApp = () => {
+  authModal.hidden = true;
+  typingArea.style.display = "";
+  const user = getAuthUser();
+  if (user) document.querySelector(".subtitle").textContent = `Hello, ${user.username}`;
+};
+
+const handleLogout = () => {
+  localStorage.removeItem("access_token");
+  localStorage.removeItem("auth_user");
+  localStorage.removeItem("saved-chats");
+  currentChatId = null;
+  messageHistory = [];
+  chatContainer.innerHTML = "";
+  document.body.classList.remove("hide-header");
+  document.querySelector(".subtitle").textContent = "Hello, there";
+  showAuthModal();
+};
+
+// Switch between Login and Sign Up tabs
+authTabs.forEach(tab => {
+  tab.addEventListener("click", () => {
+    authTabs.forEach(t => t.classList.remove("active"));
+    tab.classList.add("active");
+    authForms.forEach(form => { form.hidden = form.id !== `${tab.dataset.tab}-form`; });
+    authError.textContent = "";
+  });
+});
+
+const handleAuthSuccess = async (data) => {
+  localStorage.setItem("access_token", data.access_token);
+  showChatApp();
+  await loadChats(); // Load the user's existing chats
+};
+
+loginForm.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  authError.textContent = "";
+  const email = loginForm.querySelector("input[name=email]").value.trim();
+  const password = loginForm.querySelector("input[name=password]").value;
+  try {
+    const data = await api("/api/auth/login", {
+      method: "POST",
+      body: JSON.stringify({ email, password }),
+    });
+    await handleAuthSuccess(data);
+  } catch (error) {
+    authError.textContent = error.message;
+  }
+});
+
+signupForm.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  authError.textContent = "";
+  const username = signupForm.querySelector("input[name=username]").value.trim();
+  const email = signupForm.querySelector("input[name=email]").value.trim();
+  const password = signupForm.querySelector("input[name=password]").value;
+  try {
+    await api("/api/auth/register", {
+      method: "POST",
+      body: JSON.stringify({ username, email, password }),
+    });
+    // Auto-login after successful registration
+    const data = await api("/api/auth/login", {
+      method: "POST",
+      body: JSON.stringify({ email, password }),
+    });
+    await handleAuthSuccess(data);
+  } catch (error) {
+    authError.textContent = error.message;
+  }
+});
+
+logoutButton.addEventListener("click", handleLogout);
+
+// ---- Chats ----
+
+// Load the user's existing chats from the backend into the chat list
+const loadChats = async () => {
+  try {
+    const chats = await api("/api/chats");
+    if (!Array.isArray(chats) || chats.length === 0) return;
+    // Load the most recent chat's messages
+    const latest = chats[0];
+    const full = await api(`/api/chats/${latest.id}`);
+    currentChatId = full.id;
+    chatContainer.innerHTML = "";
+    document.body.classList.add("hide-header");
+    full.messages.forEach(msg => {
+      if (msg.role === "user") {
+        const html = `<div class="message-content">
+                        <img class="avatar" src="./assets/images/user.png" alt="User avatar">
+                        <div class="text-container">
+                          <p class="text"></p>
+                          <span class="timestamp"></span>
+                        </div>
+                      </div>`;
+        const div = createMessageElement(html, "outgoing", new Date(msg.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
+        div.querySelector(".text").innerText = msg.content;
+        chatContainer.appendChild(div);
+        messageHistory.push(msg.content);
+      } else {
+        const html = `<div class="message-content">
+                        <img class="avatar" src="./assets/images/logo.png" alt="Agrichat avatar">
+                        <div class="text-container">
+                          <p class="text"></p>
+                          <span class="timestamp"></span>
+                        </div>
+                      </div>
+                      <span onClick="copyMessage(this)" class="icon material-symbols-rounded">content_copy</span>`;
+        const div = createMessageElement(html, "incoming", new Date(msg.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
+        div.querySelector(".text").innerText = msg.content;
+        chatContainer.appendChild(div);
+        messageHistory.push(msg.content);
+      }
+    });
+    localStorage.setItem("saved-chats", chatContainer.innerHTML);
+    chatContainer.scrollTo(0, chatContainer.scrollHeight);
+  } catch (error) {
+    if (error.message.includes("401") || /Not authenticated|credentials/i.test(error.message)) handleLogout();
+  }
+};
+
+// Ensure a chat exists on the backend, creating one if needed
+const ensureChat = async () => {
+  if (currentChatId) return currentChatId;
+  const chat = await api("/api/chats", {
+    method: "POST",
+    body: JSON.stringify({ title: userMessage.slice(0, 50) || "New Chat" }),
+  });
+  currentChatId = chat.id;
+  return currentChatId;
+};
 
 // Load theme and chat data from local storage on page load
 const loadDataFromLocalstorage = () => {
@@ -88,37 +258,19 @@ const showTypingEffect = (text, textElement, incomingMessageDiv) => {
   }, 75);
 }
 
-// Fetch response from the API based on user message
+// Fetch response from the backend based on user message
 const generateAPIResponse = async (incomingMessageDiv) => {
   const textElement = incomingMessageDiv.querySelector(".text"); // Getting text element
 
-  // بروميت مخصص للتنبؤات الزراعية المتعلقة بالجفاف والفيضانات ورطوبة التربة
-  const farmingPrompt = "You are AgriChat, an advanced agricultural assistant. Your expertise lies in analyzing extensive climate data to provide accurate predictions and recommendations regarding climate impacts on agriculture, specifically concerning droughts, floods, and soil moisture levels. You should respond as if you're thoughtfully considering the data, offering deep insights and logical conclusions. Always provide detailed analysis and precise predictions, reflecting a careful assessment of the risks involved. Respond in both Arabic and English in a friendly, informative manner.";
-
-    
-    
-  // دمج الرسائل السابقة مع الرسالة الحالية
-  const history = messageHistory.map(msg => `User: ${msg}`).join("\n");
-  const userPrompt = `${farmingPrompt}\nPrevious Messages:\n${history}\nUser Question: ${userMessage}`;
-
   try {
-    // Send a POST request to the API with the user's message
-    const response = await fetch(API_URL, {
+    const chatId = await ensureChat(); // Create a chat on the backend if none exists
+    // Send the user's message to the backend; the response contains the AI reply
+    const data = await api(`/api/chats/${chatId}/messages`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ 
-        contents: [{ 
-          role: "user", 
-          parts: [{ text: userPrompt }] 
-        }] 
-      }),
+      body: JSON.stringify({ content: userMessage }),
     });
 
-    const data = await response.json();
-    if (!response.ok) throw new Error(data.error.message);
-
-    // Get the API response text and remove asterisks from it
-    const apiResponse = data?.candidates[0].content.parts[0].text.replace(/\*\*(.*?)\*\*/g, '$1');
+    const apiResponse = data.content;
     showTypingEffect(apiResponse, textElement, incomingMessageDiv); // Show typing effect
 
     // تحديث سجل الرسائل بعد الحصول على الرد
@@ -213,6 +365,7 @@ deleteChatButton.addEventListener("click", () => {
 newChatButton.addEventListener("click", () => {
   chatContainer.innerHTML = "";
   messageHistory = []; // Reset message history
+  currentChatId = null; // Start a fresh backend chat on next message
   localStorage.removeItem("saved-chats");
   loadDataFromLocalstorage();
   deleteModal.hidden = true;
@@ -224,7 +377,12 @@ cancelDeleteButton.addEventListener("click", () => {
 });
 
 // Confirm: delete all chats and hide the modal
-confirmDeleteButton.addEventListener("click", () => {
+confirmDeleteButton.addEventListener("click", async () => {
+  // Delete the current chat on the backend if one exists
+  if (currentChatId) {
+    try { await api(`/api/chats/${currentChatId}`, { method: "DELETE" }); } catch { /* ignore */ }
+  }
+  currentChatId = null;
   localStorage.removeItem("saved-chats");
   messageHistory = []; // Reset message history
   deleteModal.hidden = true;
@@ -247,3 +405,11 @@ typingForm.addEventListener("submit", (e) => {
 
 // Load data from local storage on page load
 loadDataFromLocalstorage();
+
+// On load: if no token, show the auth modal; otherwise show the chat app and load chats
+if (!localStorage.getItem("access_token")) {
+  showAuthModal();
+} else {
+  showChatApp();
+  loadChats();
+}

@@ -18,6 +18,7 @@
     <img class="logo" src="./assets/images/logoo.png" alt="Agrichat avatar">
     <img class="logo_light" src="./assets/images/logo_light.png" alt="Agrichat avatar" style="display: none;">
       <p class="subtitle">Hello, there</p>
+      <button id="logout-button" class="logout-button" type="button" hidden>Logout</button>
 
 
   </header>
@@ -44,6 +45,31 @@
   </div>
 
 
+
+  <!-- Auth Modal (Login / Sign Up) -->
+  <div id="auth-modal" class="auth-modal" hidden>
+    <div class="auth-card">
+      <img class="auth-logo" src="./assets/images/logoo.png" alt="Agrichat avatar">
+      <h2 class="auth-title">Welcome to Agrichat</h2>
+      <p class="auth-subtitle">Sign in to grow some plants</p>
+      <div class="auth-tabs">
+        <button class="auth-tab active" data-tab="login" type="button">Login</button>
+        <button class="auth-tab" data-tab="signup" type="button">Sign Up</button>
+      </div>
+      <p id="auth-error" class="auth-error" role="alert"></p>
+      <form id="login-form" class="auth-form">
+        <input type="email" name="email" placeholder="Email" required autocomplete="email" />
+        <input type="password" name="password" placeholder="Password" required autocomplete="current-password" />
+        <button type="submit" class="auth-submit">Login</button>
+      </form>
+      <form id="signup-form" class="auth-form" hidden>
+        <input type="text" name="username" placeholder="Username" required autocomplete="username" />
+        <input type="email" name="email" placeholder="Email" required autocomplete="email" />
+        <input type="password" name="password" placeholder="Password" required autocomplete="new-password" minlength="6" />
+        <button type="submit" class="auth-submit">Sign Up</button>
+      </form>
+    </div>
+  </div>
 
   <div id="delete-modal" class="modal" hidden>
     <div class="modal-content">

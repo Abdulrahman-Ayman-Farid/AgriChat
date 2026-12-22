@@ -2,6 +2,7 @@
 
 ## Where the relevant code is
 - AgriChat theme modernized in /home/daytona/AgriChat/assets/style.css: Plus Jakarta Sans font, green agricultural palette (dark #0E1F17 / light #F7FAF5), radial glow backgrounds, 0.3s color transitions, green title gradient. Note: file-tool edits to this repo don't persist to host — use shell (python
+- AgriChat auth router done: backend/routers/auth.py (auth_router, prefix /api/auth, POST /register 201/400, POST /login 401/Token via LoginRequest with optional username), backend/routers/__init__.py re-exports auth_router, main.py includes it. FastAPI 0.168 wraps included routers in _IncludedRouter 
 
 ## Completed work
 - frontend-specialist: Done. The AgriChat stylesheet is modernized and the verification check passes.
@@ -14,3 +15,9 @@
 - frontend-specialist: Done. Summary
 - feature-implementer: Done. Summary of changes
 - bug-fixer: Done — all three fixes applied to index.html and verified with the provided Check command.
+- backend-specialist: Done. Summary
+- bug-fixer: The fix is complete and verified.
+- bug-fixer: Fixed. In backend/routers/auth.py line 34, passwordhash=getpasswordhash(payload.password) → hashedpassword=getpasswordhash(payload.password), matching the User model's column name. The provided check command passes; no other changes made.
+- backend-specialist: AgriChat chats API done — backend/models.py (Chat, Message), backend/schemas.py (chat/message schemas), backend/routers/chats.py (chats_router /api/chats: GET/POST "", GET/DELETE "/{chat_id}", POST "/{chat_id}/messages" with mock generate_plant_advice), main.py includes it. Impor
+- backend-specialist: Done. Summary of changes
+- feature-implementer: Done. Summary
