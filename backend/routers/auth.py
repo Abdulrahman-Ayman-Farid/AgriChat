@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
-from backend.auth import create_access_token, get_password_hash, verify_password
+from backend.auth import create_access_token, get_current_user, get_password_hash, verify_password
 from backend.database import get_db
 from backend.models import User
 from backend.schemas import Token, UserCreate, UserResponse
@@ -49,3 +49,14 @@ def login(payload: LoginRequest, db: Session = Depends(get_db)) -> Token:
         )
     token = create_access_token({"sub": user.email})
     return Token(access_token=token, token_type="bearer")
+
+
+@auth_router.get("/me")
+def me(current_user: User = Depends(get_current_user)) -> dict:
+    if current_user.role != "customer":
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Forbidden")
+    return {
+        "email": current_user.email,
+        "username": current_user.username,
+        "role": current_user.role,
+    }

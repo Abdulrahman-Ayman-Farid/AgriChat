@@ -20,6 +20,21 @@ function clearError() {
   container.hidden = true;
 }
 
+function setLoading(button, isLoading) {
+  if (!button) return;
+  if (isLoading) {
+    button.dataset.originalLabel = button.innerHTML;
+    button.classList.add("loading");
+    button.disabled = true;
+    button.innerHTML = '<span class="spinner"></span> Please wait...';
+  } else {
+    button.classList.remove("loading");
+    button.disabled = false;
+    button.innerHTML = button.dataset.originalLabel || button.innerHTML;
+    delete button.dataset.originalLabel;
+  }
+}
+
 /* ---------- Login ---------- */
 
 async function handleLogin(event) {
@@ -34,6 +49,9 @@ async function handleLogin(event) {
     return;
   }
 
+  const btn = event.target.querySelector(".auth-submit");
+  setLoading(btn, true);
+
   try {
     const response = await fetch(`${API_BASE}/api/auth/login`, {
       method: "POST",
@@ -44,7 +62,7 @@ async function handleLogin(event) {
     const data = await response.json().catch(() => ({}));
 
     if (!response.ok) {
-      showError(data.message || data.error || "Login failed. Please try again.");
+      showError(data.detail || data.message || data.error || "Login failed. Please try again.");
       return;
     }
 
@@ -52,6 +70,7 @@ async function handleLogin(event) {
     window.location.href = "./index.html";
   } catch (err) {
     showError("Network error. Please try again.");
+    setLoading(btn, false);
   }
 }
 
@@ -76,6 +95,9 @@ async function handleRegister(event) {
     return;
   }
 
+  const btn = event.target.querySelector(".auth-submit");
+  setLoading(btn, true);
+
   try {
     const response = await fetch(`${API_BASE}/api/auth/register`, {
       method: "POST",
@@ -86,13 +108,14 @@ async function handleRegister(event) {
     const data = await response.json().catch(() => ({}));
 
     if (!response.ok) {
-      showError(data.message || data.error || "Registration failed. Please try again.");
+      showError(data.detail || data.message || data.error || "Registration failed. Please try again.");
       return;
     }
 
     window.location.href = "./login.html";
   } catch (err) {
     showError("Network error. Please try again.");
+    setLoading(btn, false);
   }
 }
 

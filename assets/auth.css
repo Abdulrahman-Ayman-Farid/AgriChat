@@ -9,15 +9,27 @@
   align-items: center;
   justify-content: center;
   padding: 2rem 1rem;
-  background: var(--primary-color, #eef3f0);
+  background: linear-gradient(135deg, #eef7f0 0%, #dcefe2 50%, #cfe8d8 100%);
+  background-color: #eef3f0;
+  position: relative;
+}
+
+.auth-page::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 0%, rgba(46, 125, 50, 0.08) 0%, transparent 60%);
+  pointer-events: none;
 }
 
 .auth-card {
   width: 100%;
   max-width: 400px;
-  padding: 2rem;
+  padding: 2.5rem;
   border-radius: 1rem;
+  border: 1px solid rgba(46, 125, 50, 0.08);
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12);
+  position: relative;
   background: var(--secondary-color-light, #ffffff);
   text-align: center;
   animation: auth-fade-in 0.4s ease;
@@ -37,8 +49,9 @@
 
 .auth-title {
   font-size: 1.5rem;
+  font-weight: 700;
+  color: #1f2a24;
   margin: 0 0 0.25rem;
-  color: var(--text-color, #1f2a24);
 }
 
 .auth-subtitle {
@@ -102,6 +115,38 @@
 
 .auth-switch a:hover {
   text-decoration: underline;
+}
+
+.auth-switch a:focus-visible {
+  outline: 2px solid var(--secondary-color, #2e7d32);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+.auth-submit.loading {
+  opacity: 0.7;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.auth-submit.loading .spinner {
+  display: inline-block;
+  vertical-align: middle;
+  margin-right: 0.5rem;
+}
+
+.spinner {
+  display: none;
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(255, 255, 255, 0.4);
+  border-top-color: #ffffff;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
 }
 
 .error-message {
