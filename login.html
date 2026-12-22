@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign In | Agrichat</title>
+  <!-- Linking Google Fonts For Icons -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0" />
+  <link rel="stylesheet" href="./assets/style.css">
+  <link rel="stylesheet" href="./assets/auth.css">
+  <link rel="icon" href="./assets/images/favicon.ico" sizes="32x32" />
+  <link rel="icon" href="./assets/images/favicon.ico" sizes="192x192" />
+  <link rel="apple-touch-icon" href="./assets/images/favicon.ico" />
+</head>
+<body>
+  <main class="auth-page">
+    <div class="auth-card">
+      <img class="auth-logo" src="./assets/images/logoo.png" alt="Agrichat logo">
+      <h1 class="auth-title">Welcome to AgriChat</h1>
+      <p class="auth-subtitle">Sign in to grow some plants</p>
+      <div id="error-message" class="error-message" hidden role="alert" aria-live="polite"></div>
+      <form id="login-form" class="auth-form" novalidate>
+        <label for="login-email">Email</label>
+        <input type="email" name="email" id="login-email" placeholder="Email" required autocomplete="email" />
+        <label for="login-password">Password</label>
+        <input type="password" name="password" id="login-password" placeholder="Password" required autocomplete="current-password" />
+        <button type="submit" class="auth-submit">Sign In</button>
+      </form>
+      <p class="auth-switch">Don't have an account? <a href="./register.html">Sign Up</a></p>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <p>&copy; 2025 AgriChat &mdash; Developed by Galactic GigaBytes</p>
+  </footer>
+  <script src="./assets/auth.js"></script>
+</body>
+</html>
