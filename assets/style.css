@@ -1,11 +1,12 @@
-/* Import Google Font - Source Sans Pro */
-@import url('https://fonts.googleapis.com/css2?family=Source+Sans+Pro:wght@400;500;600&display=swap');
+/* Import Google Font - Plus Jakarta Sans */
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
 
 * {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
-  font-family: "Source Sans Pro", sans-serif; 
+  font-family: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
+  transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
 }
 .logo, .logo_light {
   width: 420px;
@@ -36,13 +37,13 @@
   
   :root {
     /* Agriculture-themed colors */
-    --text-color: #F4F9F4; 
-    --subheading-color: #A0CFA0; 
-    --placeholder-color: #B2D8B2;
-    --placeholder-color_1: #B2D8B2;
-    --primary-color: #1A120B; 
-    --secondary-color: #406343; 
-    --secondary-hover-color: #306232; 
+    --text-color: #F1F7F2;
+    --subheading-color: #9DBFA8;
+    --placeholder-color: #8FAF9B;
+    --placeholder-color_1: #9DBFA8;
+    --primary-color: #0E1F17;
+    --secondary-color: #2E7D4F;
+    --secondary-hover-color: #3B9B63;
   }
   
 
@@ -58,7 +59,11 @@
 }
 
 body {
-  background: var(--primary-color);
+  background: radial-gradient(circle at 50% 0%, rgba(46,125,79,0.25), transparent 60%), var(--primary-color);
+}
+
+body.light_mode {
+  background: radial-gradient(circle at 50% 0%, rgba(46,125,79,0.10), transparent 60%), var(--primary-color);
 }
 
 .header, .chat-list .message, .typing-form {
@@ -66,10 +71,28 @@ body {
   max-width: 980px;
 }
 
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 .header {
-  margin-top: 6vh;
+  margin-top: 7vh;
   padding: 1rem;
   overflow-x: hidden;
+  animation: fadeIn 0.6s ease-out both;
+}
+
+.header .logo,
+.header .logo_light {
+  align-self: center;
+  margin-bottom: 0.5rem;
 }
 
 body.hide-header .header {
@@ -87,7 +110,7 @@ body.hide-header .header {
   width: fit-content;
   font-size: 3rem;
   background-clip: text;
-  background: linear-gradient(to right, #4285f4, #d96570);
+  background: linear-gradient(to right, #3B9B63, #8FD6A0);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
@@ -117,14 +140,28 @@ body.hide-header .header {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  border-radius: 0.75rem;
+  border-radius: 1rem;
   justify-content: space-between;
-  background: var(--secondary-color);
-  transition: 0.2s ease;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+}
+
+body.light_mode .suggestion-list .suggestion {
+  background: rgba(0, 0, 0, 0.03);
+  border: 1px solid rgba(0, 0, 0, 0.05);
 }
 
 .suggestion-list .suggestion:hover {
   background: var(--secondary-hover-color);
+  transform: translateY(-4px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+}
+
+body.light_mode .suggestion-list .suggestion:hover {
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
 }
 
 .suggestion-list .suggestion :where(.text, .icon) {
@@ -133,17 +170,18 @@ body.hide-header .header {
 }
 
 .suggestion-list .suggestion .icon {
-  width: 42px;
-  height: 42px;
+  width: 46px;
+  height: 46px;
   display: flex;
-  font-size: 1.3rem;
+  font-size: 1.5rem;
   margin-top: 2.5rem;
   align-self: flex-end;
   align-items: center;
   border-radius: 50%;
   justify-content: center;
-  color: var(--text-color);
-  background: var(--primary-color);
+  color: #F1F7F2;
+  background: linear-gradient(135deg, #3B9B63, #2E7D4F);
+  box-shadow: 0 2px 8px rgba(46, 125, 79, 0.4);
 }
 
 .chat-list {
@@ -162,11 +200,22 @@ body.hide-header .header {
   gap: 1.5rem;
   width: 100%;
   align-items: center;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 1rem;
+  padding: 1rem 1.25rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+.light_mode .chat-list .message .message-content {
+  background: rgba(0, 0, 0, 0.03);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
 }
 
 .chat-list .message .text {
   color: var(--text-color);
   white-space: pre-wrap;
+  line-height: 1.6;
+  font-size: 1rem;
 }
 
 .chat-list .message.error .text {
@@ -178,11 +227,13 @@ body.hide-header .header {
 }
 
 .chat-list .message .avatar {
-  width: 40px;
-  height: 40px;
+  width: 48px;
+  height: 48px;
   object-fit: cover;
   border-radius: 50%;
   align-self: flex-start;
+  border: 2px solid var(--secondary-color);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
 }
 
 .chat-list .message.loading .avatar {
@@ -196,18 +247,25 @@ body.hide-header .header {
 }
 
 .chat-list .message .icon {
-  color: var(--text-color);
+  color: var(--subheading-color);
   cursor: pointer;
-  height: 35px;
-  width: 35px;
+  height: 30px;
+  width: 30px;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
   background: none;
-  font-size: 1.25rem;
+  font-size: 1rem;
   margin-left: 3.5rem;
   visibility: hidden;
+  opacity: 0.7;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.chat-list .message .icon:hover {
+  transform: scale(1.15);
+  opacity: 1;
 }
 
 .chat-list .message .icon.hide {
